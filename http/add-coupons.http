@@ -1,0 +1,16 @@
+# Local test-only overrides
+@code = 1KROFF10000
+
+### Add coupons to a cart
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/add_coupons
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "coupon_codes": ["{{code}}"],
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  }
+}

@@ -1,0 +1,17 @@
+### Set delivery option for a checkout session
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/set_delivery_option
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "checkout_session": {
+    "checkout_session_id": "{{checkoutSessionId}}"
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "delivery_option": {
+    "delivery_option_id": "HD~1~STANDARD"
+  }
+}

@@ -1,0 +1,64 @@
+# Local test-only overrides
+@code = QQB4T7
+@quantity = 1
+
+### Add plans to cart - Online
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/add_plans
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "plans": [
+    {
+      "plan_code": "{{code}}",
+      "quantity": {{quantity}}
+    }
+  ]
+}
+
+### Add plans to cart with SET operation - Online
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/add_plans
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "plans": [
+    {
+      "plan_code": "{{code}}",
+      "quantity": {{quantity}}
+    }
+  ],
+  "operation": "SET"
+}
+
+### Add plans to cart - In Store
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/add_plans
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "IN_STORE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "plans": [
+    {
+      "plan_code": "{{code}}",
+      "quantity": {{quantity}}
+    }
+  ],
+  "store_details": {
+    "store_id": "{{storeId}}"
+  }
+}

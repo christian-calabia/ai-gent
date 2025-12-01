@@ -1,0 +1,12 @@
+### Cancel payment for an order intent
+POST {{baseUrl}}/api/{{retailId}}/v1proto/order_intent/cancel_payment
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "order_intent_id": "{{orderIntentId}}"
+}

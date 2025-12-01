@@ -1,0 +1,1419 @@
+openapi: 3.0.1
+info:
+  title: Sample E-Commerce Checkout API
+  description: |-
+    The **Sample Checkout API** demonstrates key operations in an e-commerce checkout process.
+
+    #### 🚧 Notice
+
+    This API is a **sample specification** for demonstration and testing purposes only.
+
+    #### ⚙️ Schema Design Notice
+
+    This API specification makes use of [OpenAPI `anyOf`](https://swagger.io/docs/specification/v3_0/data-models/oneof-anyof-allof-not/#anyof) constructs to allow for flexible value definitions in some fields.
+
+    ---
+
+    ## 📖 Overview
+
+    This sample API covers:
+    - Cart management (add/remove items, coupons)
+    - Checkout session handling
+    - Customer management
+    - Order processing
+
+  contact:
+    name: API Support Team
+    email: api-support@example.com
+  license:
+    name: MIT License
+    url: https://opensource.org/licenses/MIT
+  version: 1.0.0
+
+servers:
+- url: https://api.staging.example.com
+  description: Staging environment
+- url: https://api.example.com
+  description: Production environment
+
+tags:
+- name: Cart
+  description: Shopping cart operations
+- name: Checkout
+  description: Checkout session operations
+- name: Customer
+  description: Customer management operations
+- name: Order
+  description: Order processing operations
+
+paths:
+  /api/v1/cart/items:
+    post:
+      tags:
+      - Cart
+      summary: Add items to cart
+      description: |-
+        Adds one or more items to a shopping cart.
+
+        ### Quantity Behavior
+        The `quantity_mode` parameter controls how item quantities are handled:
+
+        - **ADD** (default): Quantities are added to existing items
+        - **SET**: Quantities replace existing item quantities
+        - **IGNORE**: Quantities are accepted as-is without validation
+      operationId: add-items-to-cart
+      parameters:
+      - name: Authorization
+        in: header
+        description: "Bearer token for authentication. Format: 'Bearer {token}'"
+        required: true
+        schema:
+          type: string
+        example: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      - name: X-Request-ID
+        in: header
+        description: Unique request identifier for tracing
+        required: false
+        schema:
+          type: string
+        example: 550e8400-e29b-41d4-a716-446655440000
+      requestBody:
+        description: Items to add to the cart
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddItemsRequest"
+      responses:
+        "200":
+          description: Items added successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      security:
+      - BearerAuth: []
+
+    delete:
+      tags:
+      - Cart
+      summary: Remove items from cart
+      description: Removes one or more items from a shopping cart.
+      operationId: remove-items-from-cart
+      parameters:
+      - name: Authorization
+        in: header
+        description: "Bearer token for authentication. Format: 'Bearer {token}'"
+        required: true
+        schema:
+          type: string
+        example: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      requestBody:
+        description: Items to remove from the cart
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemoveItemsRequest"
+      responses:
+        "200":
+          description: Items removed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      security:
+      - BearerAuth: []
+
+  /api/v1/cart:
+    get:
+      tags:
+      - Cart
+      summary: Get cart
+      description: Retrieves the current shopping cart. Creates a new cart if none exists.
+      operationId: get-cart
+      parameters:
+      - name: Authorization
+        in: header
+        description: "Bearer token for authentication. Format: 'Bearer {token}'"
+        required: true
+        schema:
+          type: string
+        example: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      - name: customer_id
+        in: query
+        description: Customer identifier
+        required: true
+        schema:
+          type: string
+        example: cust_123456789
+      responses:
+        "200":
+          description: Cart retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      security:
+      - BearerAuth: []
+
+    delete:
+      tags:
+      - Cart
+      summary: Clear cart
+      description: Removes all items, coupons, and services from the cart.
+      operationId: clear-cart
+      parameters:
+      - name: Authorization
+        in: header
+        description: "Bearer token for authentication. Format: 'Bearer {token}'"
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClearCartRequest"
+      responses:
+        "200":
+          description: Cart cleared successfully
+          content:
+            application/json: {}
+        "401":
+          description: Unauthorized
+      security:
+      - BearerAuth: []
+
+  /api/v1/cart/coupons:
+    post:
+      tags:
+      - Cart
+      summary: Add coupons to cart
+      description: Applies one or more coupon codes to the cart.
+      operationId: add-coupons-to-cart
+      parameters:
+      - name: Authorization
+        in: header
+        description: "Bearer token for authentication"
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddCouponsRequest"
+      responses:
+        "200":
+          description: Coupons applied successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+        "400":
+          description: Invalid coupon code
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      security:
+      - BearerAuth: []
+
+    delete:
+      tags:
+      - Cart
+      summary: Remove coupons from cart
+      description: Removes one or more coupon codes from the cart.
+      operationId: remove-coupons-from-cart
+      parameters:
+      - name: Authorization
+        in: header
+        description: "Bearer token for authentication"
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemoveCouponsRequest"
+      responses:
+        "200":
+          description: Coupons removed successfully
+          content:
+            application/json: {}
+      security:
+      - BearerAuth: []
+
+  /api/v1/cart/merge:
+    post:
+      tags:
+      - Cart
+      summary: Merge carts
+      description: Merges two carts into one. Quantities for duplicate items are combined.
+      operationId: merge-carts
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MergeCartsRequest"
+      responses:
+        "200":
+          description: Carts merged successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+        "400":
+          description: Bad request
+      security:
+      - BearerAuth: []
+
+  /api/v1/checkout/session:
+    post:
+      tags:
+      - Checkout
+      summary: Create checkout session
+      description: |-
+        Creates a new checkout session from the current cart state.
+
+        The session captures a snapshot of cart contents and customer information.
+        Use this to begin the checkout flow.
+
+        ⚠️ **Important:**
+        - Only valid/available items are included in the session
+        - Invalid items are automatically excluded
+        - The session does not auto-update when cart changes
+      operationId: create-checkout-session
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSessionRequest"
+      responses:
+        "200":
+          description: Session created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSessionResponse"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      security:
+      - BearerAuth: []
+
+    get:
+      tags:
+      - Checkout
+      summary: Get checkout session
+      description: |-
+        Retrieves the current checkout session state.
+
+        ⚠️ Returns an error if session items have become invalid.
+        Call refresh endpoint to update with valid items.
+      operationId: get-checkout-session
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: session_id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: sess_abc123def456
+      responses:
+        "200":
+          description: Session retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSessionResponse"
+        "404":
+          description: Session not found
+      security:
+      - BearerAuth: []
+
+  /api/v1/checkout/session/refresh:
+    post:
+      tags:
+      - Checkout
+      summary: Refresh checkout session
+      description: |-
+        Refreshes the session with latest cart contents.
+
+        ⚠️ **Important:**
+        - Only cart is refreshed, customer data remains unchanged
+        - Invalid items are excluded from updated session
+        - Delivery options may change based on new cart contents
+      operationId: refresh-checkout-session
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshSessionRequest"
+      responses:
+        "200":
+          description: Session refreshed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSessionResponse"
+      security:
+      - BearerAuth: []
+
+  /api/v1/checkout/delivery-options:
+    post:
+      tags:
+      - Checkout
+      summary: Get delivery options
+      description: |-
+        Returns available delivery options for the checkout session.
+
+        Delivery options depend on:
+        - Session contents
+        - Shipping address
+        - Supported delivery methods
+
+        **Response Structure:**
+        - `delivery_options`: Available delivery methods with pricing
+        - `items`: Item availability per delivery option
+        - `excluded`: Options that don't meet criteria (e.g., minimum order value)
+      operationId: get-delivery-options
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetDeliveryOptionsRequest"
+      responses:
+        "200":
+          description: Delivery options retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryOptionsResponse"
+        "400":
+          description: Shipping address required
+      security:
+      - BearerAuth: []
+
+  /api/v1/checkout/delivery-option:
+    post:
+      tags:
+      - Checkout
+      summary: Set delivery option
+      description: |-
+        Sets the selected delivery option for the checkout session.
+
+        For scheduled delivery, you can optionally specify a time window.
+        If no time window is provided, the first available slot is selected.
+      operationId: set-delivery-option
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetDeliveryOptionRequest"
+      responses:
+        "200":
+          description: Delivery option set successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSessionResponse"
+      security:
+      - BearerAuth: []
+
+  /api/v1/checkout/time-windows:
+    post:
+      tags:
+      - Checkout
+      summary: Get delivery time windows
+      description: Returns available time windows for a delivery option that supports scheduling.
+      operationId: get-delivery-time-windows
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetTimeWindowsRequest"
+      responses:
+        "200":
+          description: Time windows retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeWindowsResponse"
+      security:
+      - BearerAuth: []
+
+  /api/v1/customer:
+    get:
+      tags:
+      - Customer
+      summary: Get customer
+      description: Retrieves customer information by customer reference.
+      operationId: get-customer
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: customer_id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: cust_123456789
+      responses:
+        "200":
+          description: Customer retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerResponse"
+        "404":
+          description: Customer not found
+      security:
+      - BearerAuth: []
+
+    put:
+      tags:
+      - Customer
+      summary: Update customer
+      description: |-
+        Updates customer information.
+
+        Only provided fields are updated. Set a field to null to clear it.
+      operationId: update-customer
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCustomerRequest"
+      responses:
+        "200":
+          description: Customer updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerResponse"
+      security:
+      - BearerAuth: []
+
+  /api/v1/customer/refresh:
+    post:
+      tags:
+      - Customer
+      summary: Refresh customer
+      description: Refreshes customer data from the source system.
+      operationId: refresh-customer
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshCustomerRequest"
+      responses:
+        "200":
+          description: Customer refreshed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerResponse"
+      security:
+      - BearerAuth: []
+
+  /api/v1/order:
+    post:
+      tags:
+      - Order
+      summary: Create order
+      description: |-
+        Creates an order intent from the checkout session.
+
+        The order intent represents the customer's intention to purchase.
+        Payment must be completed to finalize the order.
+      operationId: create-order-intent
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+      responses:
+        "200":
+          description: Order intent created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderIntentResponse"
+        "400":
+          description: Invalid checkout session
+      security:
+      - BearerAuth: []
+
+    get:
+      tags:
+      - Order
+      summary: Get order intent
+      description: Retrieves an order intent by ID.
+      operationId: get-order-intent
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: order_intent_id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: ord_987654321
+      responses:
+        "200":
+          description: Order intent retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderIntentResponse"
+        "404":
+          description: Order intent not found
+      security:
+      - BearerAuth: []
+
+  /api/v1/order/cancel:
+    post:
+      tags:
+      - Order
+      summary: Cancel order payment
+      description: Cancels the payment for an order intent before it's finalized.
+      operationId: cancel-order-payment
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelPaymentRequest"
+      responses:
+        "200":
+          description: Payment cancelled successfully
+          content:
+            application/json: {}
+        "400":
+          description: Cannot cancel - order already finalized
+      security:
+      - BearerAuth: []
+
+components:
+  schemas:
+    # Request Schemas
+    AddItemsRequest:
+      type: object
+      required:
+      - customer_id
+      - items
+      properties:
+        customer_id:
+          type: string
+          description: Customer identifier
+          example: cust_123456789
+        cart_id:
+          type: string
+          description: Cart ID. If not provided, uses the customer's default cart.
+          nullable: true
+          example: cart_abc123
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+        quantity_mode:
+          type: string
+          enum: [ADD, SET, IGNORE]
+          default: ADD
+          description: How to handle quantities for existing items
+
+    RemoveItemsRequest:
+      type: object
+      required:
+      - customer_id
+      - item_ids
+      properties:
+        customer_id:
+          type: string
+          example: cust_123456789
+        cart_id:
+          type: string
+          nullable: true
+        item_ids:
+          type: array
+          items:
+            type: string
+          description: IDs of items to remove
+
+    ClearCartRequest:
+      type: object
+      required:
+      - customer_id
+      properties:
+        customer_id:
+          type: string
+          example: cust_123456789
+        cart_id:
+          type: string
+          nullable: true
+
+    AddCouponsRequest:
+      type: object
+      required:
+      - customer_id
+      - coupon_codes
+      properties:
+        customer_id:
+          type: string
+          example: cust_123456789
+        cart_id:
+          type: string
+          nullable: true
+        coupon_codes:
+          type: array
+          items:
+            type: string
+          example: ["SAVE10", "FREESHIP"]
+
+    RemoveCouponsRequest:
+      type: object
+      required:
+      - customer_id
+      - coupon_codes
+      properties:
+        customer_id:
+          type: string
+        coupon_codes:
+          type: array
+          items:
+            type: string
+
+    MergeCartsRequest:
+      type: object
+      required:
+      - customer_id
+      - source_cart_id
+      - target_cart_id
+      properties:
+        customer_id:
+          type: string
+        source_cart_id:
+          type: string
+          description: Cart to merge from (will be emptied)
+        target_cart_id:
+          type: string
+          description: Cart to merge into
+
+    CreateSessionRequest:
+      type: object
+      required:
+      - customer_id
+      - cart_id
+      properties:
+        customer_id:
+          type: string
+          example: cust_123456789
+        cart_id:
+          type: string
+          example: cart_abc123
+        shipping_address:
+          $ref: "#/components/schemas/Address"
+        delivery_types:
+          type: array
+          items:
+            type: string
+            enum: [STANDARD, EXPRESS, PICKUP, SCHEDULED]
+          description: Supported delivery types for this session
+
+    RefreshSessionRequest:
+      type: object
+      required:
+      - session_id
+      - customer_id
+      properties:
+        session_id:
+          type: string
+          example: sess_abc123def456
+        customer_id:
+          type: string
+
+    GetDeliveryOptionsRequest:
+      type: object
+      required:
+      - session_id
+      - customer_id
+      properties:
+        session_id:
+          type: string
+        customer_id:
+          type: string
+
+    SetDeliveryOptionRequest:
+      type: object
+      required:
+      - session_id
+      - customer_id
+      - delivery_option_id
+      properties:
+        session_id:
+          type: string
+        customer_id:
+          type: string
+        delivery_option_id:
+          type: string
+          description: ID of the selected delivery option
+        time_window_id:
+          type: string
+          nullable: true
+          description: Optional time window for scheduled delivery
+
+    GetTimeWindowsRequest:
+      type: object
+      required:
+      - session_id
+      - delivery_option_id
+      properties:
+        session_id:
+          type: string
+        delivery_option_id:
+          type: string
+
+    UpdateCustomerRequest:
+      type: object
+      required:
+      - customer_id
+      properties:
+        customer_id:
+          type: string
+        email:
+          type: string
+          nullable: true
+          example: jane.doe@example.com
+        first_name:
+          type: string
+          nullable: true
+          example: Jane
+        last_name:
+          type: string
+          nullable: true
+          example: Doe
+        phone:
+          type: string
+          nullable: true
+          example: "+1-555-123-4567"
+        shipping_address:
+          $ref: "#/components/schemas/Address"
+        loyalty_id:
+          type: string
+          nullable: true
+          description: Loyalty program member ID
+
+    RefreshCustomerRequest:
+      type: object
+      required:
+      - customer_id
+      properties:
+        customer_id:
+          type: string
+
+    CreateOrderRequest:
+      type: object
+      required:
+      - session_id
+      - customer_id
+      properties:
+        session_id:
+          type: string
+        customer_id:
+          type: string
+        payment_method:
+          type: string
+          enum: [CARD, BANK_TRANSFER, WALLET, PAY_LATER]
+        billing_address:
+          $ref: "#/components/schemas/Address"
+
+    CancelPaymentRequest:
+      type: object
+      required:
+      - order_intent_id
+      - customer_id
+      properties:
+        order_intent_id:
+          type: string
+        customer_id:
+          type: string
+        reason:
+          type: string
+          nullable: true
+
+    # Response Schemas
+    CartResponse:
+      type: object
+      properties:
+        cart_id:
+          type: string
+          example: cart_abc123
+        customer_id:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItemResponse"
+        coupons:
+          type: array
+          items:
+            $ref: "#/components/schemas/CouponResponse"
+        subtotal:
+          $ref: "#/components/schemas/Money"
+        discount_total:
+          $ref: "#/components/schemas/Money"
+        total:
+          $ref: "#/components/schemas/Money"
+        item_count:
+          type: integer
+          example: 3
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CheckoutSessionResponse:
+      type: object
+      properties:
+        session_id:
+          type: string
+          example: sess_abc123def456
+        status:
+          type: string
+          enum: [ACTIVE, COMPLETED, EXPIRED, CANCELLED]
+        customer:
+          $ref: "#/components/schemas/CustomerSummary"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItemResponse"
+        shipping_address:
+          $ref: "#/components/schemas/Address"
+        selected_delivery:
+          $ref: "#/components/schemas/SelectedDelivery"
+        subtotal:
+          $ref: "#/components/schemas/Money"
+        shipping_cost:
+          $ref: "#/components/schemas/Money"
+        discount_total:
+          $ref: "#/components/schemas/Money"
+        tax:
+          $ref: "#/components/schemas/Money"
+        total:
+          $ref: "#/components/schemas/Money"
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    DeliveryOptionsResponse:
+      type: object
+      properties:
+        delivery_options:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeliveryOption"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemAvailability"
+        excluded:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExcludedDeliveryOption"
+
+    TimeWindowsResponse:
+      type: object
+      properties:
+        delivery_option_id:
+          type: string
+        time_windows:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimeWindow"
+
+    CustomerResponse:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          example: cust_123456789
+        email:
+          type: string
+          example: jane.doe@example.com
+        first_name:
+          type: string
+          example: Jane
+        last_name:
+          type: string
+          example: Doe
+        phone:
+          type: string
+          example: "+1-555-123-4567"
+        shipping_address:
+          $ref: "#/components/schemas/Address"
+        loyalty:
+          $ref: "#/components/schemas/LoyaltyInfo"
+        created_at:
+          type: string
+          format: date-time
+
+    OrderIntentResponse:
+      type: object
+      properties:
+        order_intent_id:
+          type: string
+          example: ord_987654321
+        status:
+          type: string
+          enum: [PENDING_PAYMENT, PAYMENT_PROCESSING, CONFIRMED, CANCELLED, FAILED]
+        session_id:
+          type: string
+        customer_id:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        delivery:
+          $ref: "#/components/schemas/DeliveryInfo"
+        payment:
+          $ref: "#/components/schemas/PaymentInfo"
+        totals:
+          $ref: "#/components/schemas/OrderTotals"
+        created_at:
+          type: string
+          format: date-time
+
+    # Shared Schemas
+    CartItem:
+      type: object
+      required:
+      - sku
+      - quantity
+      properties:
+        sku:
+          type: string
+          description: Product SKU/identifier
+          example: PROD-12345
+        quantity:
+          type: integer
+          minimum: 1
+          example: 2
+        variant_id:
+          type: string
+          nullable: true
+          description: Product variant (size, color, etc.)
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+          description: Additional item metadata
+
+    CartItemResponse:
+      type: object
+      properties:
+        item_id:
+          type: string
+          example: item_xyz789
+        sku:
+          type: string
+          example: PROD-12345
+        name:
+          type: string
+          example: "Wireless Bluetooth Headphones"
+        quantity:
+          type: integer
+          example: 2
+        unit_price:
+          $ref: "#/components/schemas/Money"
+        total_price:
+          $ref: "#/components/schemas/Money"
+        image_url:
+          type: string
+          example: "https://cdn.example.com/products/headphones.jpg"
+        availability:
+          type: string
+          enum: [IN_STOCK, LOW_STOCK, OUT_OF_STOCK, BACKORDER]
+
+    CouponResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          example: SAVE10
+        description:
+          type: string
+          example: "10% off your order"
+        discount_amount:
+          $ref: "#/components/schemas/Money"
+        status:
+          type: string
+          enum: [APPLIED, INVALID, EXPIRED, MINIMUM_NOT_MET]
+
+    Money:
+      type: object
+      properties:
+        amount:
+          type: number
+          format: decimal
+          example: 99.99
+        currency:
+          type: string
+          example: USD
+
+    Address:
+      type: object
+      properties:
+        line1:
+          type: string
+          example: "123 Main Street"
+        line2:
+          type: string
+          nullable: true
+          example: "Apt 4B"
+        city:
+          type: string
+          example: "New York"
+        state:
+          type: string
+          example: "NY"
+        postal_code:
+          type: string
+          example: "10001"
+        country:
+          type: string
+          example: "US"
+
+    CustomerSummary:
+      type: object
+      properties:
+        customer_id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+
+    DeliveryOption:
+      type: object
+      properties:
+        delivery_option_id:
+          type: string
+          example: del_standard_123
+        type:
+          type: string
+          enum: [STANDARD, EXPRESS, PICKUP, SCHEDULED]
+        name:
+          type: string
+          example: "Standard Shipping"
+        description:
+          type: string
+          example: "Delivery in 5-7 business days"
+        price:
+          $ref: "#/components/schemas/Money"
+        estimated_delivery:
+          type: string
+          format: date
+          example: "2025-12-10"
+        has_time_windows:
+          type: boolean
+          description: Whether this option supports scheduled time windows
+
+    SelectedDelivery:
+      type: object
+      properties:
+        delivery_option_id:
+          type: string
+        type:
+          type: string
+        name:
+          type: string
+        price:
+          $ref: "#/components/schemas/Money"
+        estimated_delivery:
+          type: string
+          format: date
+        time_window:
+          $ref: "#/components/schemas/TimeWindow"
+
+    TimeWindow:
+      type: object
+      properties:
+        time_window_id:
+          type: string
+          example: tw_morning_123
+        start:
+          type: string
+          format: date-time
+          example: "2025-12-10T09:00:00Z"
+        end:
+          type: string
+          format: date-time
+          example: "2025-12-10T12:00:00Z"
+        price:
+          $ref: "#/components/schemas/Money"
+        available:
+          type: boolean
+
+    ItemAvailability:
+      type: object
+      properties:
+        item_id:
+          type: string
+        sku:
+          type: string
+        delivery_availability:
+          type: array
+          items:
+            type: object
+            properties:
+              delivery_option_id:
+                type: string
+              available:
+                type: boolean
+              reason:
+                type: string
+                nullable: true
+
+    ExcludedDeliveryOption:
+      type: object
+      properties:
+        delivery_option_id:
+          type: string
+        type:
+          type: string
+        reason:
+          type: string
+          example: "Minimum order value not met"
+
+    LoyaltyInfo:
+      type: object
+      properties:
+        member_id:
+          type: string
+          example: LYL-123456
+        tier:
+          type: string
+          enum: [BRONZE, SILVER, GOLD, PLATINUM]
+        points_balance:
+          type: integer
+          example: 2500
+
+    OrderItem:
+      type: object
+      properties:
+        item_id:
+          type: string
+        sku:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          $ref: "#/components/schemas/Money"
+        total_price:
+          $ref: "#/components/schemas/Money"
+
+    DeliveryInfo:
+      type: object
+      properties:
+        type:
+          type: string
+        address:
+          $ref: "#/components/schemas/Address"
+        estimated_delivery:
+          type: string
+          format: date
+        time_window:
+          $ref: "#/components/schemas/TimeWindow"
+        tracking_number:
+          type: string
+          nullable: true
+
+    PaymentInfo:
+      type: object
+      properties:
+        method:
+          type: string
+          enum: [CARD, BANK_TRANSFER, WALLET, PAY_LATER]
+        status:
+          type: string
+          enum: [PENDING, PROCESSING, COMPLETED, FAILED, CANCELLED]
+        transaction_id:
+          type: string
+          nullable: true
+
+    OrderTotals:
+      type: object
+      properties:
+        subtotal:
+          $ref: "#/components/schemas/Money"
+        shipping:
+          $ref: "#/components/schemas/Money"
+        discount:
+          $ref: "#/components/schemas/Money"
+        tax:
+          $ref: "#/components/schemas/Money"
+        total:
+          $ref: "#/components/schemas/Money"
+
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+          description: URI reference for the problem type
+          example: "https://api.example.com/errors/validation"
+        title:
+          type: string
+          description: Short summary of the problem
+          example: "Validation Error"
+        status:
+          type: integer
+          description: HTTP status code
+          example: 400
+        detail:
+          type: string
+          description: Detailed explanation of the problem
+          example: "The 'quantity' field must be greater than 0"
+        instance:
+          type: string
+          description: URI reference for this specific occurrence
+          nullable: true
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      description: JWT Bearer token authentication
+      scheme: bearer
+      bearerFormat: JWT

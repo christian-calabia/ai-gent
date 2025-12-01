@@ -1,0 +1,24 @@
+@sourceCustomerId = c2e92255-1ed5-40bf-b073-2621d2d9f36e
+@sourceCustomerSource = OTHER
+@destinationCustomerId = c2e92255-1ed5-40bf-b073-2621d2d9f36e
+@destinationCustomerSource = OTHER
+
+### Merge two carts
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/merge_carts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "destination": {
+    "customer": {
+      "customer_id": "{{destinationCustomerId}}",
+      "customer_source": "{{destinationCustomerSource}}"
+    }
+  },
+  "source": {
+    "customer": {
+      "customer_id": "{{sourceCustomerId}}",
+      "customer_source": "{{sourceCustomerSource}}"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+# Local test-only overrides
+@itemNumber = 50097995
+@quantity = 1
+
+### Add items to cart - Online
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/add_items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "items": [
+    {
+      "item_number": "{{itemNumber}}",
+      "quantity": {{quantity}}
+    }
+  ],
+  "threshold_behaviour": "CLAMP"
+}
+
+### Add items to cart with SET operation - Online
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/add_items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "items": [
+    {
+      "item_number": "{{itemNumber}}",
+      "quantity": {{quantity}}
+    }
+  ],
+  "operation": "SET"
+}
+
+### Add items to cart - In Store
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/add_items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "IN_STORE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "items": [
+    {
+      "item_number": "{{itemNumber}}",
+      "quantity": {{quantity}}
+    }
+  ],
+  "store_details": {
+    "store_id": "{{storeId}}"
+  }
+}

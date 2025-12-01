@@ -1,0 +1,18 @@
+# Local test-only overrides
+@itemNumber = 50097995
+@quantity = 1
+
+### Remove items from cart - Online/Store agnostic
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/remove_items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "item_numbers": [
+    "{{itemNumber}}"
+  ]
+}

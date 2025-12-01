@@ -1,0 +1,46 @@
+@itemNumber = 00263850
+@serviceQuantity = 1
+@postalCode = 21622
+
+### Add services to cart - Online Assembly
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/add_service
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "items": [
+    {
+      "item_number": "{{itemNumber}}",
+      "service_quantity": "{{serviceQuantity}}"
+    }
+  ],
+  "service_type": "ASSEMBLY",
+  "shipping_address": {
+    "country": "SE",
+    "postal_code": "{{postalCode}}"
+  }
+}
+
+### Add services to cart - Online Removal
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/add_service
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "service_quantity": "{{serviceQuantity}}",
+  "service_type": "SOFA_REMOVAL",
+  "shipping_address": {
+    "country": "SE",
+    "postal_code": "{{postalCode}}"
+  }
+}

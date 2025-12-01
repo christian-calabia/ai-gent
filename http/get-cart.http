@@ -1,0 +1,30 @@
+### Get cart - ONLINE
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/get_cart
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "language_code": "{{languageCode}}"
+}
+
+### Get cart - IN_STORE
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/get_cart
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "IN_STORE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "language_code": "{{languageCode}}",
+  "store_details": {
+    "store_id": "{{storeId}}"
+  }
+}

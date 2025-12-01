@@ -1,0 +1,41 @@
+# Local test-only overrides
+@itemNumber = 50097995
+@quantity = 1
+@channel = ONLINE
+
+### Execute a batch of operations - add items and fetch cart
+POST {{baseUrl}}/api/{{retailId}}/v1proto/operation/execute_batch
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "operations": [
+    {
+      "body": {
+        "channel": "{{channel}}",
+        "customer": {
+          "customer_id": "{{customerId}}",
+          "customer_source": "{{customerSource}}"
+        },
+        "items": [
+          {
+            "item_number": "{{itemNumber}}",
+            "quantity": {{quantity}}
+          }
+        ]
+      },
+      "path": "/api/{{retailId}}/v1proto/cart/add_items"
+    },
+    {
+      "body": {
+        "channel": "{{channel}}",
+        "customer": {
+          "customer_id": "{{customerId}}",
+          "customer_source": "{{customerSource}}"
+        },
+        "language_code": "{{languageCode}}"
+      },
+      "path": "/api/{{retailId}}/v1proto/cart/get_cart"
+    }
+  ]
+}

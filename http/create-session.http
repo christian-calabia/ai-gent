@@ -1,0 +1,65 @@
+### Create a checkout session
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/create_session
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "purchase_type": "PRIVATE",
+  "supported_delivery_types": {
+    "delivery_time_window_search_range_in_days": 7,
+    "home_delivery": [
+       {"type": "HOME_DELIVERY_CURBSIDE"},
+       {"type": "HOME_DELIVERY_STANDARD"},
+       {"type": "HOME_DELIVERY_EXPRESS"},
+       {"type": "HOME_DELIVERY_EXPRESS_CURBSIDE"}
+    ],
+    "store_pickup": [
+       {"type": "CLICK_COLLECT", "max_pickup_locations": 50},
+       {"type": "CLICK_COLLECT_STORE", "max_pickup_locations": 50},
+       {"type": "LOCKER", "max_pickup_locations": 50},
+       {"type": "PICKUP_ORDER_POINT", "max_pickup_locations": 50},
+       {"type": "PICKUP_POINT", "max_pickup_locations": 50}
+    ]
+  },
+  "supported_payment_types": ["EXPRESS", "REGULAR"]
+}
+
+### Create a checkout session with consents
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/create_session
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "consent": {
+    "employee_discount": "DENY",
+    "customer_survey": "ALLOW"
+  },
+  "purchase_type": "PRIVATE",
+  "supported_delivery_types": {
+    "delivery_time_window_search_range_in_days": 7,
+    "home_delivery": [
+       {"type": "HOME_DELIVERY_CURBSIDE"},
+       {"type": "HOME_DELIVERY_STANDARD"},
+       {"type": "HOME_DELIVERY_EXPRESS"},
+       {"type": "HOME_DELIVERY_EXPRESS_CURBSIDE"}
+    ],
+    "store_pickup": [
+       {"type": "CLICK_COLLECT", "max_pickup_locations": 50},
+       {"type": "CLICK_COLLECT_STORE", "max_pickup_locations": 50},
+       {"type": "LOCKER", "max_pickup_locations": 50},
+       {"type": "PICKUP_ORDER_POINT", "max_pickup_locations": 50},
+       {"type": "PICKUP_POINT", "max_pickup_locations": 50}
+    ]
+  },
+  "supported_payment_types": ["EXPRESS", "REGULAR"]
+}

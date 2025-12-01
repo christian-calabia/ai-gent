@@ -1,0 +1,17 @@
+# Local test-only overrides
+@code = QQB4T7
+
+### Remove plans from cart
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/remove_plans
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "plan_codes": [
+    "{{code}}"
+  ]
+}

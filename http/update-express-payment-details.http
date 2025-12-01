@@ -1,0 +1,28 @@
+### Update express payment details for an order intent
+POST {{baseUrl}}/api/{{retailId}}/v1proto/order_intent/update_express_payment_details
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "contact": {
+    "shipping": {
+      "address": {
+        "city": "Stockholm",
+        "country": "SE",
+        "line_1": "Drottninggatan 42",
+        "line_2": "Lägenhet 3B",
+        "postal_code": "11151"
+      },
+      "email": "erik.andersson@example.se",
+      "first_name": "Erik",
+      "last_name": "Andersson",
+      "mobile_phone": "+46701234567"
+    },
+    "use_shipping_contact_for_billing": true
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "order_intent_id": "{{orderIntentId}}"
+}

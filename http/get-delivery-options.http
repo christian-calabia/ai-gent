@@ -1,0 +1,18 @@
+### Get delivery options for a checkout session
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/get_delivery_options
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "checkout_session": {
+    "checkout_session_id": "{{checkoutSessionId}}"
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "delivery_categories": [
+    "HOME_DELIVERY", "STORE_PICKUP"
+  ],
+  "language_code": "{{languageCode}}"
+}

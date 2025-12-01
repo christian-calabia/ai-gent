@@ -1,0 +1,33 @@
+### Create an order intent with a regular payment context
+POST {{baseUrl}}/api/{{retailId}}/v1proto/order_intent/create_intent
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "checkout_session": {
+    "checkout_session_id": "{{checkoutSessionId}}"
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "language_code": "{{languageCode}}",
+  "payment_context_type": "REGULAR"
+}
+
+### Create an order intent with an express payment context
+POST {{baseUrl}}/api/{{retailId}}/v1proto/order_intent/create_intent
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "checkout_session": {
+    "checkout_session_id": "{{checkoutSessionId}}"
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "language_code": "{{languageCode}}",
+  "payment_context_type": "EXPRESS"
+}

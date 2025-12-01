@@ -1,0 +1,15 @@
+# Local test-only overrides
+@code = 1KROFF10000
+
+### Remove coupons from a cart
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/remove_coupons
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "coupon_codes": ["{{code}}"],
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  }
+}

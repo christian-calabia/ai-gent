@@ -1,0 +1,28 @@
+### Set questionnaire answers
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/set_questionnaire_answers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "checkout_session": {
+    "checkout_session_id": "{{checkoutSessionId}}"
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "language_code": "{{languageCode}}",
+  "service_questionnaire_answers": [
+    {
+      "service_id": "{{serviceId}}",
+      "questionnaire_type": "FLAT",
+      "answers": [
+        {
+            "reference": "DOOR_CODE",
+            "type": "YES",
+            "value": "free text answer"
+        }
+      ]
+    }
+  ]
+}

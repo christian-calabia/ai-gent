@@ -1,0 +1,28 @@
+### Get metadata for a cart - Online
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/get_cart_metadata
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  }
+}
+
+### Get metadata for a cart - In-store
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/get_cart_metadata
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "IN_STORE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "store_details": {
+    "store_id": "{{storeId}}"
+  }
+}

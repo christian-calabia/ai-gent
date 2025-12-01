@@ -1,0 +1,15 @@
+### Get a checkout session
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/get_session
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "checkout_session": {
+    "checkout_session_id": "{{checkoutSessionId}}"
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "language_code": "{{languageCode}}"
+}

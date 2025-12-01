@@ -1,0 +1,45 @@
+@itemNumber = 50097995
+@quantity = 1
+
+### Update a cart
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/update_cart
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "items": [
+    {
+      "item_number": "{{itemNumber}}",
+      "quantity": {{quantity}}
+    }
+  ],
+  "consent": null
+}
+
+
+### Update a cart with employee discount consent
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/update_cart
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "items": [
+    {
+      "item_number": "{{itemNumber}}",
+      "quantity": {{quantity}}
+    }
+  ],
+  "consent": {
+    "employee_discount": "ALLOW"
+  }
+}

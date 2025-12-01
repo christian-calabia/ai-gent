@@ -1,0 +1,15 @@
+# Local test-only overrides
+@cartId = 123e4567-e89b-12d3-a456-426614174000
+
+### Clear a cart
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/clear_cart
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cart_id": "{{cartId}}",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  }
+}

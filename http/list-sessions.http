@@ -1,0 +1,13 @@
+### List all checkout sessions for a customer
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/list_sessions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "limit": 10,
+  "status": "COMPLETED"
+}

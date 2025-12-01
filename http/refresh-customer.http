@@ -1,0 +1,11 @@
+### Refresh a customer
+POST {{baseUrl}}/api/{{retailId}}/v1proto/customer/refresh_customer
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  }
+}

@@ -1,0 +1,28 @@
+### Update a customer
+POST {{baseUrl}}/api/{{retailId}}/v1proto/customer/update_customer
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "first_name": "Jane",
+  "last_name": "Doe"
+}
+
+### Update a customer with employee ID
+POST {{baseUrl}}/api/{{retailId}}/v1proto/customer/update_customer
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "first_name": "Jane",
+  "last_name": "Doe",
+  "employee_id": "123"
+}

@@ -1,0 +1,91 @@
+### Update a checkout session
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/update_session
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "checkout_session": {
+    "checkout_session_id": "{{checkoutSessionId}}"
+  },
+  "contact": {
+    "use_shipping_contact_for_billing": true
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  }
+}
+
+### Update a checkout session with a swedish shipping address
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/update_session
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "checkout_session": {
+    "checkout_session_id": "{{checkoutSessionId}}"
+  },
+  "contact": {
+    "shipping": {
+      "address": {
+        "city": "Stockholm",
+        "country": "SE",
+        "line_1": "Drottninggatan 42",
+        "line_2": "Lägenhet 3B",
+        "postal_code": "11151"
+      },
+      "email": "erik.andersson@example.se",
+      "first_name": "Erik",
+      "last_name": "Andersson",
+      "mobile_phone": "+46701234567"
+    },
+    "use_shipping_contact_for_billing": true
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  }
+}
+
+### Add metadata to a checkout session
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/update_session
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "checkout_session": {
+    "checkout_session_id": "{{checkoutSessionId}}"
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "metadata": [
+    {
+        "key": "order_source",
+        "value": "facebook"
+    }
+  ]
+}
+
+### Update a checkout session with customer survey consent
+POST {{baseUrl}}/api/{{retailId}}/v1proto/checkout_session/update_session
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "checkout_session": {
+    "checkout_session_id": "{{checkoutSessionId}}"
+  },
+  "contact": {
+    "use_shipping_contact_for_billing": true
+  },
+  "consent": {
+    "employee_discount": null,
+    "customer_survey": "ALLOW"
+  },
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  }
+}

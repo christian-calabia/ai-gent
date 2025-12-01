@@ -1,0 +1,30 @@
+@postalCode = 21647
+
+### Get cart - Services
+POST {{baseUrl}}/api/{{retailId}}/v1proto/cart/get_cart
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "channel": "ONLINE",
+  "cart_id": "{{cartId}}",
+  "customer": {
+    "customer_id": "{{customerId}}",
+    "customer_source": "{{customerSource}}"
+  },
+  "language_code": "{{languageCode}}",
+  "shipping_address": {
+    "country": "SE",
+    "postal_code": "{{postalCode}}"
+  },
+  "supported_services": {
+    "types": [
+        "ASSEMBLY",
+        "INSTALLATION",
+        "FURNITURE_REMOVAL",
+        "MATTRESS_REMOVAL",
+        "SOFA_REMOVAL",
+        "WHITE_GOODS_REMOVAL"
+    ]
+  }
+}
